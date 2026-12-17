@@ -155,6 +155,7 @@ interface IAssetManagerAgents {
      * When the agent tops up his underlying address, it has to be confirmed by calling this method,
      * which updates the underlying free balance value.
      * NOTE: may only be called by the agent vault owner.
+     * NOTE: A top-up from an address on the forbidden address list is refused.
      * @param _payment proof of the underlying payment; must include payment
      *      reference of the form `0x4642505266410011000...0<agents_vault_address>`
      * @param _agentVault agent vault address

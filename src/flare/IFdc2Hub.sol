@@ -2,6 +2,8 @@
 pragma solidity >=0.8.4 <0.9;
 
 bytes32 constant FDC2_OP_TYPE = bytes32("F_FDC2");
+// The operation command of the TEE instruction an attestation request is dispatched under.
+bytes32 constant FDC2_PROVE_COMMAND = bytes32("PROVE");
 
 // Domain prefix bound into every FDC2 attestation-proof signed payload (TEE availability
 // check, PMW multisig configured, PMW payment status, ...). See `SignedPayload`. The
@@ -95,4 +97,11 @@ interface IFdc2Hub {
         address _claimBackAddress
     )
         external payable;
+
+    /**
+     * Returns the least non-zero `thresholdBIPS` a request is accepted with (zero is always accepted).
+     */
+    function minThresholdBIPS()
+        external view
+        returns (uint16);
 }

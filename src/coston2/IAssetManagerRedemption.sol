@@ -27,8 +27,13 @@ interface IAssetManagerRedemption {
      * NOTE: if the underlying block isn't updated regularly, it can happen that there is no time for underlying
      * payment. Since the agents cannot know when the next redemption will happen, they should regularly update the
      * underlying time by obtaining fresh proof of latest underlying block and calling `updateCurrentBlock`.
+     * NOTE: neither the redeemer nor the underlying address may be on the forbidden address list
+     * (`ForbiddenFlareAddress`, `ForbiddenRedeemerAddress`), and while a list is set the underlying address must be
+     * in its chain's canonical form, by the list (`NonCanonicalRedeemerAddress`; on XRP an X-address is not);
+     * the same holds for every redeem method.
      * @param _lots number of lots to redeem
      * @param _redeemerUnderlyingAddressString the address to which the agent must transfer underlying amount
+     *      (in its chain's canonical form - on XRP a classic address - see `NonCanonicalRedeemerAddress`)
      * @param _executor the account that is allowed to execute redemption default (besides redeemer and agent)
      * @return _redeemedAmountUBA the actual redeemed amount; may be less than requested if there are not enough
      *      redemption tickets available or the maximum redemption ticket limit is reached
