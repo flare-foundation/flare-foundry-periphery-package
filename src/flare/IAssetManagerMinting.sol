@@ -21,6 +21,9 @@ interface IAssetManagerMinting {
      * If the minter pays the underlying amount, minter obtains f-assets.
      * The collateral reservation fee is split between the agent and the collateral pool.
      * NOTE: the owner of the agent vault must be in the AgentOwnerRegistry.
+     * NOTE: the minter must not be on the forbidden address list (`ForbiddenFlareAddress`); `executeMinting`
+     * refuses a payment from a forbidden address (see `releaseMintingWithForbiddenPayment`).
+     * The agent's addresses are not checked: agents are vetted by governance through the agent owner registry.
      * NOTE: if the underlying block isn't updated regularly, it can happen that there is not enough time for
      * the underlying payment. Therefore minters have to verify the current underlying before minting and,
      * if needed, update it by calling `updateCurrentBlock`.
@@ -65,6 +68,9 @@ interface IAssetManagerMinting {
     /**
      * After obtaining proof of underlying payment, the minter calls this method to finish the minting
      * and collect the minted f-assets.
+     * A payment from an address on the forbidden address list, or for a minter on it (on its EVM list), is
+     * refused (`ForbiddenSourceAddress`, `ForbiddenFlareAddress`); the agent can release the reservation for it
+     * with `releaseMintingWithForbiddenPayment`.
      * NOTE: may only be called by the minter (= creator of CR, the collateral reservation request),
      *   the executor appointed by the minter, or the agent owner (= owner of the agent vault in CR).
      * @param _payment proof of the underlying payment (must contain exact `value + fee` amount and correct
@@ -99,7 +105,10 @@ interface IAssetManagerMinting {
      * confirmed and therefore the agent cannot withdraw it without triggering full liquidation (of course
      * the agent can legally withdraw it once the vault is closed).
      * This method enables the agent to confirm such payments, converting the deposited amount to agent's
-     * free underlying.
+     * free underlying. It works for a reservation closed by `executeMinting` or by a payment default; one that
+     * expired (`unstickMinting`) or was released for a forbidden payment (status FORBIDDEN) is refused, so a
+     * payment for it stays unaccounted until the vault is closed. A payment from an address on the forbidden
+     * address list is refused (`ForbiddenSourceAddress`).
      * NOTE: may only be called by the agent vault owner.
      * @param _payment proof of the underlying payment (must have correct payment reference)
      * @param _collateralReservationId collateral reservation id
@@ -132,6 +141,8 @@ interface IAssetManagerMinting {
      * Moreover, the agent doesn't have to be on the publicly available agents list to self-mint.
      * NOTE: may only be called by the agent vault owner.
      * NOTE: the caller must be a whitelisted agent.
+     * NOTE: the payment's source must not be on the forbidden address list (`ForbiddenSourceAddress`), also for
+     *   0 lots. The agent's underlying address and the caller are not checked (agents are vetted by governance).
      * @param _payment proof of the underlying payment; must contain payment reference of the form
      *      `0x4642505266410012000...0<agent_vault_address>`
      * @param _agentVault agent vault address
